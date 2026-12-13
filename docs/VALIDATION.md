@@ -61,12 +61,12 @@ Supported browser-control tooling was unavailable in this environment. No previe
 
 1. At 390px and 1440px widths, verify no clipped content, readable typography, and reachable controls.
 2. Start without an account; save/edit/search/delete a note, including special characters and a photo.
-3. Enable a vault, reload, reject a wrong password, unlock, and resume an unfinished note after lock.
+3. Write a note, reload without pressing anything, and confirm it is there. Add a passphrase, reload, reject a wrong password, unlock, and confirm notes survived.
 4. Export and restore a backup in a separate browser; verify identity and old messages remain readable.
 5. Exchange invitations and a message between two browser profiles; confirm the sender never reports delivery.
 6. Cancel each consent stage and during encryption; confirm no download occurs.
 7. Import, decline, block, and accept messages; verify plaintext remains closed until acceptance.
-8. Enable/disable the public shelf; confirm external sites do not load until explicit navigation.
+8. Load once, go offline, reload, and confirm the app and notes open. Export Markdown and open the file in a text editor.
 9. Test iOS Safari file downloads/imports, private browsing storage limits, storage-full errors, and background timer behavior.
 10. Verify keyboard focus, dialog labels, screen-reader announcements, and reduced-motion behavior.
 
@@ -87,3 +87,9 @@ Source archive includes font bytes, license, provenance, application code, docum
 ## Edition 0.5.1 — October 21, 2026
 
 Home entry renamed to Enselm with a route-aware accessible navigation label. Visual surfaces changed to open typography, transparent cards, and fine action rules. Consent, failure notices, keyboard focus and reduced-motion behavior remain explicit. Syntax checks and all 45 existing automated tests passed. Browser preview was attempted through the supported tool, but browser security policy blocked access; rendered visual and iPhone verification remain incomplete. No crypto or persistence changes.
+
+## Edition 0.8, December 13, 2026
+
+`npm run check` passes and **85 automated tests pass** (24 core, 43 navigation/state, plus relay, backend and Worker suites). New tests cover the device vault (wrong key and tampering fail closed, never accepted as a passphrase backup), legacy settings, consent without timer or reason, autosave on leaving, discarding empty notes, the temporary fallback, Markdown export confirmation, the three-section Connections, and both outcomes of a save from another tab.
+
+Verified in Chromium against the built Worker on the local server: a note saved without pressing anything and survived reload; a second tab picked up a note written in the first without a conflict; the app and notes opened offline after one visit; Markdown export downloaded readable notes; adding a passphrase removed the device key and the next reload asked for it; a legacy localStorage passphrase vault was moved to IndexedDB, unlocked, and the old key removed; an identity created in the default space survived reload. Phone layout was checked at iPhone 13 size in Chromium emulation, not on a real iPhone.

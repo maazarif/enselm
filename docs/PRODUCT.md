@@ -132,4 +132,19 @@ The backend persists only public routing/permission metadata and encrypted envel
 
 A luxury redesign of the same product. Grounds are warm Onyx (default) and an optional Porcelain finish chosen in Controls; the preference is kept in browser storage outside the vault so it applies before unlock. The note editor is always a light sheet. Brass is the single accent and marks only active place, verified keys, and sealing. Note titles use Bodoni Moda, interface text keeps Manrope, and fingerprints use IBM Plex Mono; all are bundled locally. Desktop uses a left rail with the vault state at its foot; phones use a top bar and a floating bottom capsule. Notes are an editorial index rather than cards. The quiet arrival stays still: a static guilloché seal is drawn once behind the Enselm entry, with no animation. Sharing review becomes Seal and send: a pointer must press and hold the seal button for one second, while keyboard activation seals directly after the same required consent. Consent, vault, relay, and storage behavior are unchanged.
 
-Enselm can be added to a phone home screen: the app ships a web app manifest and icons (the guilloché seal with a Bodoni E) and opens standalone. There is no service worker, so nothing is cached for offline use beyond normal browser behavior.
+Enselm can be added to a phone home screen: the app ships a web app manifest and icons (the guilloché seal with a Bodoni E) and opens standalone. (Edition 0.8 adds a service worker for offline use; see below.)
+
+## Edition 0.8: a notebook you can trust
+
+The notebook is the product; sharing is a deliberate secondary act. This edition removes the reasons a person could lose writing or lose patience.
+
+- **Saved by default.** The first time a task is opened, the space is saved automatically in IndexedDB, encrypted with AES-256-GCM under a non-extractable key that the browser generates and keeps. The still arrival still creates nothing. The temporary, lost-on-reload session remains only as a fallback when the browser refuses storage, and it says so.
+- **Passphrase is an optional lock, not a precondition.** Controls → Add a passphrase converts the space to the existing PBKDF2 vault (idle lock, manual lock, unlock screen) and deletes the device key. Existing passphrase vaults are moved from localStorage into IndexedDB on first load, unchanged.
+- **Autosave.** The editor saves about 0.7 seconds after typing stops, on leaving, when the tab is hidden, and on photo changes. "Done" returns to Notes. Empty new notes are discarded rather than saved. The unfinished-draft banner remains only for drafts saved by earlier editions.
+- **Offline.** A service worker caches only the app's own files, network first, so the app opens without a connection. Notes never pass through it and API requests are never cached.
+- **Readable export.** Controls → Export Markdown (and Export as Markdown on a single note) downloads plain Markdown with photos embedded, after a warning that the file is not encrypted.
+- **Removed:** the public reading shelf, the countdown pause before sharing, the optional private reason recorded with each share, and the separate Prepared records tab. Connections now has three sections: People, Write, and Messages (received and sent together). Review, exact-content consent and hold-to-seal are unchanged.
+
+Device-key storage protects data at rest from casual inspection of browser files and from scripts reading the key out; it does not protect against someone using the same unlocked browser profile. The passphrase lock is the answer to that, and the copy says so.
+
+Deferred to the Letters edition: invitations by link or QR, merging mailbox enrollment and per-sender permission into accepting an invitation, and making server delivery the default with file exchange as the fallback.

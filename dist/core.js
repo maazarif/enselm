@@ -55,12 +55,11 @@
     assert(body.trim() || photo,'Write something or add a photo.');
     return {body,photo};
   }
-  function validateConsent(c, recipient, payload, now=Date.now()) {
+  function validateConsent(c, recipient, payload) {
     assert(c && c.recipientId === recipient.id && recipient.verified && !recipient.blocked,'Choose a verified, unblocked recipient.');
-    assert(c.purpose && c.purpose.length <= 500,'Choose why you are sharing.');
+    assert(c.purpose == null || (typeof c.purpose === 'string' && c.purpose.length <= 500),'Invalid private note.');
     assert(c.scope === true && c.recipient === true && c.copies === true,'Complete every consent check.');
     assert(c.snapshot === JSON.stringify(content(payload)),'The message changed. Review it again.');
-    assert(Number.isFinite(c.readyAt) && now >= c.readyAt,'Your pause is not finished.');
     return true;
   }
   const signable = e => ({type:e.type,v:e.v,id:e.id,from:e.from,to:e.to,created:e.created,key:e.key,iv:e.iv,cipher:e.cipher});
@@ -122,16 +121,35 @@
     let state;
     try { const plain=await subtle().decrypt({name:'AES-GCM',iv:un64(e.iv),additionalData:te.encode('private-first-vault/v1')},key,un64(e.cipher)); state=JSON.parse(td.decode(plain)); }
     catch { throw Error('Could not unlock. Check the passphrase and backup file.'); }
+    await checkState(state);
+    return {state,key,salt};
+  }
+  async function checkState(state) {
     validateState(state);
     for(const c of state.contacts) assert(c.id===await fingerprint(c.public),'Contact fingerprint mismatch in vault.');
     if(state.identity){const i=state.identity;assert(i.id===await fingerprint(i.public),'Identity fingerprint mismatch in vault.');assert(i.private.box.n===i.public.box.n&&i.private.sign.x===i.public.sign.x&&i.private.sign.y===i.public.sign.y,'Identity key mismatch in vault.');}
-    return {state,key,salt};
+    return state;
   }
-  function freshState() { return {v:1,identity:null,notes:[],contacts:[],messages:[],seen:[],settings:{publicEnabled:false,pauseSeconds:10},draft:{body:'',photo:null,recipientId:''}}; }
+  /* Device vault: encrypted with a non-extractable key kept by this browser. Never exported; backups use a passphrase. */
+  const DEVICE_AAD = 'private-first-vault/device-v1';
+  async function encryptDeviceVault(state,key) {
+    const iv = random(12);
+    const envelope={type:'private-first-vault',v:1,kdf:'device',iv:b64(iv),cipher:b64(await subtle().encrypt({name:'AES-GCM',iv,additionalData:te.encode(DEVICE_AAD)},key,bytes(state)))};
+    assert(bytes(envelope).length<=MAX_FILE,'Your space exceeds the 8 MB prototype limit. Remove large photos or older records before saving.');
+    return envelope;
+  }
+  async function openDeviceVault(e,key) {
+    assert(e && e.type==='private-first-vault' && e.v===1 && e.kdf==='device' && un64(e.iv).length===12,'Unsupported device vault.');
+    let state;
+    try { const plain=await subtle().decrypt({name:'AES-GCM',iv:un64(e.iv),additionalData:te.encode(DEVICE_AAD)},key,un64(e.cipher)); state=JSON.parse(td.decode(plain)); }
+    catch { throw Error('This device could not open its saved space.'); }
+    return checkState(state);
+  }
+  function freshState() { return {v:1,identity:null,notes:[],contacts:[],messages:[],seen:[],settings:{},draft:{body:'',photo:null,recipientId:''}}; }
   function validateState(s) {
     assert(s && s.v===1 && ['notes','contacts','messages','seen'].every(k=>Array.isArray(s[k])) && s.settings && s.draft,'Invalid vault contents.');
     assert(s.notes.length<=1000 && s.contacts.length<=500 && s.messages.length<=1000 && s.seen.length<=10000,'Vault exceeds prototype limits.');
-    assert([0,10,30,60].includes(s.settings.pauseSeconds) && typeof s.settings.publicEnabled==='boolean','Invalid settings.');
+    assert(typeof s.settings==='object' && !Array.isArray(s.settings),'Invalid settings.');
     s.notes.forEach(n=>{text(n.id,80,'note ID');text(n.title,150,'note title');text(n.body,30000,'note');attachment(n.photo);text(n.updated,60,'note date');});
     s.contacts.forEach(c=>{assert(typeof c.id==='string'&&/^[a-f0-9]{64}$/.test(c.id),'Invalid contact ID.');text(c.name,60,'contact name');publicKeys(c.public);assert(typeof c.verified==='boolean'&&typeof c.blocked==='boolean','Invalid contact permissions.');});
     s.messages.forEach(m=>{text(m.id,80,'message ID');text(m.name,60,'sender name');content(m);});
@@ -142,7 +160,7 @@
     return s;
   }
   function parseFile(raw) { assert(typeof raw === 'string' && te.encode(raw).length <= MAX_FILE,'File is too large (maximum 8 MB).'); try {return JSON.parse(raw);}catch{throw Error('This is not a valid Private First file.');} }
-  const api={VERSION,MAX_FILE,ITERATIONS,uid,b64,un64,fingerprint,createIdentity,invitation,readInvitation,content,validateConsent,seal,inspectEnvelope,openEnvelope,newVault,encryptVault,unlockVault,freshState,validateState,parseFile};
+  const api={VERSION,MAX_FILE,ITERATIONS,uid,b64,un64,fingerprint,createIdentity,invitation,readInvitation,content,validateConsent,seal,inspectEnvelope,openEnvelope,newVault,encryptVault,unlockVault,encryptDeviceVault,openDeviceVault,freshState,validateState,parseFile};
   if(typeof module!=='undefined' && module.exports) module.exports=api;
   else root.PFCore=api;
 })(globalThis);

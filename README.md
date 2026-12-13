@@ -10,8 +10,8 @@ Enselm is an account-free notebook with an optional encrypted local vault and de
 
 ## Start here
 
-1. Tap **Enselm → Notes**. Arrival is still and empty.
-2. In **Controls**, enable encrypted saving and export a backup. There is no passphrase reset.
+1. Tap **Enselm → Notes**. Arrival is still and empty. Notes save automatically, encrypted on this device, and the app works offline once opened.
+2. In **Controls**, export an encrypted backup. Optionally add a passphrase to lock the space; there is no passphrase reset.
 3. In **Connections**, create a local identity. Exchange public invitation files and compare complete fingerprints through a trusted channel.
 4. For server delivery, both people must use the same deployment. In **Controls → Encrypted delivery**, explicitly enable a mailbox. Each recipient separately allows the verified sender under **View identity**.
 5. Prepare a message and review the exact recipient and content. Choose encrypted file download or server queueing, then explicitly consent. File download remains the default.
@@ -60,7 +60,7 @@ The source download includes source, migrations, tests, setup instructions, and 
 - Relay messages are eligible for retrieval for seven days. Expired records are removed during subsequent requests; there is no exact physical-deletion deadline or guarantee about provider backups.
 - Queue limit: 30 messages and 8 MiB per recipient; each online encrypted envelope is limited to 512 KiB. Larger attachments can use file exchange. Limits are enforced by the server.
 - If a response is lost, a message may already be queued. The app retains an encrypted local pending record for an explicit retry using the same message ID. Queueing is not confirmation of receipt or reading. Submitted messages cannot be recalled.
-- Temporary sessions disappear on reload. Encrypted browser storage can be cleared. Keep separate encrypted backups and their passphrases. Use one active tab per vault; cross-tab conflict detection is best effort.
+- Without a passphrase, the space is encrypted with a key this browser keeps; anyone using the same browser profile can open it. Encrypted browser storage can be cleared. Keep separate encrypted backups and their passphrases. A tab with unsaved edits stops saving rather than overwrite a newer save from another tab. If the browser refuses storage, the session is temporary and says so.
 - If locking cannot save, the session remains unlocked for recovery and says so. An unlocked device, malicious extension or replaced app code can expose data.
 - Browser/iPhone acceptance testing, accessibility verification, load testing, independent security review and public-launch abuse/operations work remain incomplete.
 
