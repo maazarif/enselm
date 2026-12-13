@@ -138,3 +138,11 @@ Autosave commits editor text directly into the note through `commitNote` and the
 `dist/sw.js` precaches the shell with `Promise.allSettled` (the Pages edition has no relay.js), serves same-origin GET requests network first, falls back to cache, and never handles `/api/`. The CSP adds `worker-src 'self'`.
 
 Consent no longer requires a stated purpose or a `readyAt` pause; `validateConsent` still binds the exact recipient, payload snapshot and acknowledgment. Older vaults with `pauseSeconds` or `publicEnabled` settings still validate.
+
+## Edition 0.9 invitations
+
+`C.inviteCode` and `C.readInviteCode` encode and validate the compact link format. The RSA exponent is fixed at AQAB, so only `n`, `x` and `y` travel; any malformed, truncated or invalid-point link fails with one message and nothing is saved. The fingerprint is recomputed from the keys, so a link cannot claim another identity's fingerprint. `C.safetyCode` reduces the first 104 fingerprint bits modulo 10^30; matching codes by chance or by grinding keys needs about 2^100 work.
+
+The app reads `#invite=` on render, replaces it with `#connections` via `history.replaceState`, and keeps the code only in memory until a decision. The accept card stays open while the mailbox is enabled and the sender allowed, so a dialog close cannot cancel the request midway. `state.settings.mailbox` records the last known mailbox state; status, enable and disable keep it in sync.
+
+`dist/qr.js` is a dependency-free QR encoder (byte mode, all versions and ECC levels). Its tests decode every version and level with jsQR when it is installed outside the repository (`/tmp/qrcheck`), and are skipped otherwise. Invitation codes use level L, about version 17 for a typical link, drawn at 288 CSS pixels on a light panel.

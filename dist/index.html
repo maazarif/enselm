@@ -15,8 +15,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Enselm">
 <link rel="preload" href="fonts/bodoni-moda-variable.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="styles.css?v=0.8.0">
-<script defer src="maison.js?v=0.7.0"></script><script defer src="core.js?v=0.8.0"></script><script defer src="store.js?v=0.8.0"></script><script defer src="relay.js?v=0.6.0"></script><script defer src="app.js?v=0.8.0"></script>
+<link rel="stylesheet" href="styles.css?v=0.9.0">
+<script defer src="maison.js?v=0.7.0"></script><script defer src="core.js?v=0.9.0"></script><script defer src="store.js?v=0.8.0"></script><script defer src="qr.js?v=0.9.0"></script><script defer src="relay.js?v=0.6.0"></script><script defer src="app.js?v=0.9.0"></script>
 </head>
 <body class="still-mode">
 <a class="skip" href="#main">Skip to content</a>
@@ -24,7 +24,7 @@
 <div class="app-shell">
   <aside class="rail">
     <a href="#still" class="return-still" aria-label="Return to quiet space">Enselm</a>
-    <nav class="task-navigation" aria-label="Main navigation"><a href="#space" data-nav="space">Notes</a><a href="#connections" data-nav="connections">Connections</a><a href="#controls" data-nav="controls">Controls</a><a class="quiet-link" href="#still">Return to quiet</a></nav>
+    <nav class="task-navigation" aria-label="Main navigation"><a href="#space" data-nav="space">Notes</a><a href="#connections" data-nav="connections">Letters</a><a href="#controls" data-nav="controls">Controls</a><a class="quiet-link" href="#still">Return to quiet</a></nav>
     <div class="rail-foot">
       <span class="status"><span class="status-dot" aria-hidden="true"></span><span id="storage-status"></span></span>
       <div class="topbar-actions"><button id="lock-button" class="quiet-button" hidden>Lock vault</button><button id="options-button" class="options-button" data-action="options" aria-haspopup="dialog" aria-controls="dialog" aria-expanded="false" aria-label="Enselm — open navigation"><span class="home-entry-name">Enselm</span><span class="task-entry-label">Options</span></button></div>
@@ -33,7 +33,7 @@
   <div class="workspace">
     <section id="save-notice" class="save-notice" role="status" aria-live="polite" hidden></section>
     <main id="main" tabindex="-1"></main>
-    <footer><span>Enselm · Prototype 0.8</span><a href="#about">Privacy & limitations</a></footer>
+    <footer><span>Enselm · Prototype 0.9</span><a href="#about">Privacy & limitations</a></footer>
   </div>
 </div>
 <dialog id="dialog" aria-labelledby="dialog-title"><div id="dialog-body"></div><button id="close-dialog" class="dialog-close" aria-label="Close dialog">×</button></dialog>

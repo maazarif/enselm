@@ -401,3 +401,9 @@ dialog h2{font-size:clamp(26px,3vw,34px);margin-bottom:16px}
 input:not([type=checkbox]):focus-visible,select:focus-visible,textarea:not(.editor-body):focus-visible{outline:none;border-bottom-color:var(--accent);box-shadow:0 1px 0 0 var(--accent)}
 .actions+p,.actions+.micro{margin-top:16px}
 .welcome .card{padding-bottom:8px}
+
+/* Edition 0.9: invitations */
+.invite-qr{display:inline-block;background:#f4f1ea;color:#111;padding:14px;margin:8px 0 18px;border-radius:2px}
+.invite-qr svg{display:block;width:288px;height:288px;max-width:72vw;max-height:72vw}
+.fingerprint.safety-code{font-size:1.05rem;letter-spacing:.12em;word-spacing:.35em}
+#invite-link{font-family:var(--mono,ui-monospace,monospace);font-size:.75rem}
