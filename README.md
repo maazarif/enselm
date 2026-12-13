@@ -12,10 +12,10 @@ Enselm is an account-free notebook with an optional encrypted local vault and de
 
 1. Tap **Enselm → Notes**. Arrival is still and empty. Notes save automatically, encrypted on this device, and the app works offline once opened.
 2. In **Controls**, export an encrypted backup. Optionally add a passphrase to lock the space; there is no passphrase reset.
-3. In **Connections**, create a local identity. Exchange public invitation files and compare complete fingerprints through a trusted channel.
-4. For server delivery, both people must use the same deployment. In **Controls → Encrypted delivery**, explicitly enable a mailbox. Each recipient separately allows the verified sender under **View identity**.
-5. Prepare a message and review the exact recipient and content. Choose encrypted file download or server queueing, then explicitly consent. File download remains the default.
-6. Choose **Check messages** to retrieve unopened encrypted messages. Retrieval does not decrypt them; opening still requires your consent. There are no background checks, notifications, or read receipts.
+3. In **Letters**, choose the name people will see, then **My invitation**. Send the link or let them scan the QR code. On the relay edition this opens your mailbox after you confirm.
+4. When someone opens your link, they compare the 30-digit safety code with you in person or on a call, then accept you. Accepting allows that person on the server. Each of you accepts the other's link.
+5. Write a letter and review the exact recipient and content. Once your mailbox is open, it is sent through the server by default; downloading an encrypted file remains available. Hold the seal (or press Enter) to send.
+6. Choose **Check for letters** in the Inbox to retrieve unopened letters. Retrieval does not decrypt them; opening still requires your consent. There are no background checks, notifications, or read receipts.
 
 The hosted copy remains owner-private and may require host sign-in. It is suitable for testing separate identities in separate browser profiles under the owner, not yet for general multi-person access. Site access and cryptographic identity are separate. Do not share your vault, keys, or passphrase as an invitation.
 

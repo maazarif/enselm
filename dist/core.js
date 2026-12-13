@@ -43,6 +43,28 @@
     await subtle().importKey('jwk',pub.sign,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
     return {id,name,public:pub};
   }
+  /* Invitation links carry the public keys in the URL fragment, which browsers never send to a server.
+     Format: 1.<name, base64url UTF-8>.<RSA n>.<P-256 x>.<P-256 y> (the RSA exponent is always AQAB). */
+  const b64url = a => b64(a).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  function inviteCode(identity) {
+    const k = publicKeys(identity.public);
+    return ['1',b64url(te.encode(identity.name)),k.box.n,k.sign.x,k.sign.y].join('.');
+  }
+  async function readInviteCode(code) {
+    assert(typeof code === 'string' && code.length <= 2000,'This invitation link is not valid.');
+    const parts = code.split('.');
+    assert(parts.length === 5 && parts[0] === '1' && parts.slice(1).every(p => /^[A-Za-z0-9_-]+$/.test(p)),'This invitation link is not valid or was cut short.');
+    let name; try { name = td.decode(un64url(parts[1])); } catch { throw Error('This invitation link is not valid.'); }
+    let pub; try { pub = publicKeys({box:{kty:'RSA',n:parts[2],e:'AQAB'},sign:{kty:'EC',crv:'P-256',x:parts[3],y:parts[4]}}); } catch { throw Error('This invitation link is not valid or was cut short.'); }
+    try { return await readInvitation({type:'private-first-invitation',v:VERSION,name,id:await fingerprint(pub),public:pub}); }
+    catch { throw Error('This invitation link is not valid.'); }
+  }
+  /* A 30-digit code from the first 104 bits of the fingerprint, for reading aloud. */
+  function safetyCode(id) {
+    assert(typeof id === 'string' && /^[a-f0-9]{64}$/.test(id),'Invalid fingerprint.');
+    const digits = (BigInt('0x' + id.slice(0,26)) % (10n ** 30n)).toString().padStart(30,'0');
+    return digits.match(/.{5}/g).join(' ');
+  }
   function attachment(a) {
     if (a == null) return null;
     assert(['image/jpeg','image/png','image/webp'].includes(a.mime),'Only JPEG, PNG, and WebP photos are supported.');
@@ -160,7 +182,7 @@
     return s;
   }
   function parseFile(raw) { assert(typeof raw === 'string' && te.encode(raw).length <= MAX_FILE,'File is too large (maximum 8 MB).'); try {return JSON.parse(raw);}catch{throw Error('This is not a valid Private First file.');} }
-  const api={VERSION,MAX_FILE,ITERATIONS,uid,b64,un64,fingerprint,createIdentity,invitation,readInvitation,content,validateConsent,seal,inspectEnvelope,openEnvelope,newVault,encryptVault,unlockVault,encryptDeviceVault,openDeviceVault,freshState,validateState,parseFile};
+  const api={VERSION,MAX_FILE,ITERATIONS,uid,b64,un64,fingerprint,createIdentity,invitation,readInvitation,inviteCode,readInviteCode,safetyCode,content,validateConsent,seal,inspectEnvelope,openEnvelope,newVault,encryptVault,unlockVault,encryptDeviceVault,openDeviceVault,freshState,validateState,parseFile};
   if(typeof module!=='undefined' && module.exports) module.exports=api;
   else root.PFCore=api;
 })(globalThis);

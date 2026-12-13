@@ -148,3 +148,15 @@ The notebook is the product; sharing is a deliberate secondary act. This edition
 Device-key storage protects data at rest from casual inspection of browser files and from scripts reading the key out; it does not protect against someone using the same unlocked browser profile. The passphrase lock is the answer to that, and the copy says so.
 
 Deferred to the Letters edition: invitations by link or QR, merging mailbox enrollment and per-sender permission into accepting an invitation, and making server delivery the default with file exchange as the fallback.
+
+## Edition 0.9: Letters
+
+Sharing becomes **Letters**: a small number of people you chose, and sealed letters between you.
+
+- **Invitation links and QR codes.** My invitation shows a link and a QR code. The link carries the chosen name and public keys in the URL fragment (`#invite=1.<name>.<RSA n>.<P-256 x>.<P-256 y>`), which browsers never send to a server. Invitation files remain available as a fallback.
+- **Safety codes.** People compare a 30-digit code (six groups of five, from the first 104 bits of the fingerprint) aloud instead of 64 hex characters. The full fingerprint stays one tap away.
+- **Accepting is the permission.** Opening a link asks you to compare the code, then Accept, Compare later or Decline. Accepting marks the person checked and, on the relay edition, allows them on the server, opening your mailbox first if needed with the consequence stated on the same card. Enabling a mailbox allows everyone you already accepted. Manual allow and revoke remain under Details.
+- **Server delivery by default** once your mailbox is open; downloading an encrypted file is the fallback. The Pages edition remains file-only.
+- **Words.** Connections is Letters (People, Write, Inbox). Check messages is Check for letters.
+
+Nothing about consent, hold-to-seal, opening only by choice, or the absence of notifications and read receipts changed. The protocol is still the prototype protocol; replacing it is the next step before any public launch.
