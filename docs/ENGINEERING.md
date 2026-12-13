@@ -15,9 +15,9 @@ The session state has version, optional identity, notes, contacts, messages, rep
 - Identity: chosen name, SHA-256 fingerprint, RSA public/private JWKs, ECDSA public/private JWKs.
 - Contact: fingerprint, chosen name, public keys, locally verified flag, locally blocked flag.
 - Note: random ID, title, body, normalized optional photo, updated timestamp.
-- Message record: ID, direction, chosen contact name, timestamp, body, photo, and local intention for prepared files.
+- Message record: ID, direction, chosen contact name, timestamp, body, photo. Records written before 0.8 may also hold a local intention, which is no longer shown.
 - Pending request: signed encrypted envelope. Plaintext is not opened on import.
-- Vault: versioned PBKDF2/AES-GCM envelope, kept under one localStorage key.
+- Vault: versioned AES-GCM envelope kept in IndexedDB (`enselm` database, `space` store, key `vault`, with a revision ID). `kdf:'device'` envelopes use a non-extractable device key stored under `deviceKey`; `kdf:'PBKDF2-SHA256'` envelopes use the passphrase vault. Device envelopes are never exported; backups always use a passphrase.
 
 Prototype limits: 1,000 notes, 500 contacts, 1,000 message records, 30 pending requests, 30,000 characters per body, 2 MB input photo, 8 MB serialized file/vault. Browser storage quota may be smaller. Save failures are reported; backup export does not require a successful browser-storage write.
 
@@ -126,3 +126,15 @@ Manual retrieval validates envelopes, retains them unopened, and waits for encry
 Limits: 1,000 mailboxes, 100 grants per mailbox, 120 signed API requests/minute/identity, 100 queued sends/day/sender, 30 pending messages and 8 MiB/recipient, 512 KiB/envelope. Seven-day retrieval expiration is enforced in SQL; physical cleanup is request-triggered. Provider backup retention is outside application deletion guarantees.
 
 Before public release: independent protocol and implementation review; replace or formally review the custom envelope; real Safari/iPhone/browser acceptance; rate-limit/abuse defense against identity churn; operational logging/retention inventory without content; backup/restore and incident procedures; migration/rollback drills and realistic load tests.
+
+## Edition 0.8 storage, autosave and offline
+
+`dist/store.js` owns IndexedDB. Each write runs in one readwrite transaction that compares the stored revision with the revision this tab last saw and aborts on mismatch, so simultaneous writers cannot silently overwrite each other (this replaces the non-atomic localStorage comparison). Writes announce themselves on a `BroadcastChannel`. A tab without a passphrase, with no unsaved edits, review or save in flight, quietly adopts the newer save; any other tab stops saving and shows the existing conflict notice. A locked tab simply picks up the newer envelope.
+
+The first read migrates a legacy `private-first-vault-v1` localStorage vault into IndexedDB and removes the localStorage copy. If IndexedDB is unavailable, the app falls back to the temporary session. If a device envelope cannot be opened (missing key or changed data), nothing is erased; the user can restore a backup or erase.
+
+Autosave commits editor text directly into the note through `commitNote` and the existing serialized `persist` queue, so session and operation generations still cancel late work. A new note receives its ID on first save and the URL is updated with `history.replaceState`.
+
+`dist/sw.js` precaches the shell with `Promise.allSettled` (the Pages edition has no relay.js), serves same-origin GET requests network first, falls back to cache, and never handles `/api/`. The CSP adds `worker-src 'self'`.
+
+Consent no longer requires a stated purpose or a `readyAt` pause; `validateConsent` still binds the exact recipient, payload snapshot and acknowledgment. Older vaults with `pauseSeconds` or `publicEnabled` settings still validate.
